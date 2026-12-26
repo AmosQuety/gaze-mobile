@@ -1,5 +1,6 @@
+import { SessionEndedError } from '@/lib/auth';
 import { appConfig } from '@/lib/env';
-import { getAccessToken, refreshAccessToken } from '@/store/auth-store';
+import { getAccessToken, getSessionNumber, refreshAccessToken } from '@/store/auth-store';
 
 /** An error answer from the Gaze API. Decide what to do from the code, not from the message. */
 export class ApiError extends Error {
@@ -18,14 +19,25 @@ interface ApiRequest {
   body?: unknown;
 }
 
-/** Calls the Gaze API as the signed-in user and returns the "data" part of the answer. */
+/**
+ * Calls the Gaze API as the signed-in user and returns the "data" part of the answer. Throws SessionEndedError when they
+ * sign out before the answer arrives, so it never reaches the next person who signs in on this phone.
+ */
 export async function callApi<T>(path: string, request: ApiRequest = {}): Promise<T> {
+  const session = getSessionNumber();
   let response = await send(path, request, await getAccessToken());
+  requireSameSession(session);
   if (response.status === 401) {
     // The phone's clock can be wrong, so the server may see an expired token that looked valid here
     response = await send(path, request, await refreshAccessToken());
   }
-  return readData<T>(response);
+  const data = await readData<T>(response);
+  requireSameSession(session);
+  return data;
+}
+
+function requireSameSession(session: number): void {
+  if (session !== getSessionNumber()) throw new SessionEndedError();
 }
 
 function send(path: string, { method = 'GET', body }: ApiRequest, accessToken: string): Promise<Response> {

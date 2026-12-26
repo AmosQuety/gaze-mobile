@@ -9,16 +9,6 @@ export interface AppConfig {
   cloudinaryCloudName: string;
 }
 
-export interface UserProfileDraft {
-  firstName: string;
-  birthDate: string;
-  gender: string;
-  interestedIn: string;
-  city: string;
-  country: string;
-  bio: string;
-}
-
 export interface MatchSummary {
   id: string;
   name: string;

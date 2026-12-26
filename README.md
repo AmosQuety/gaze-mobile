@@ -60,3 +60,12 @@ Known limit: iOS keeps Keychain data after an app is deleted, so reinstalling wi
 restores the session.
 
 To call the API from a screen, copy `hooks/use-my-profile.ts`.
+
+## How profile setup works
+
+People without a finished profile are sent from Home to `app/profile-setup`: about you, who to meet, place, bio.
+
+- Each step saves its own answers, so leaving and coming back continues at the first unfinished step.
+- `lib/profile.ts` holds the rules (step order, age 18, date checks). The API checks them again.
+- `constants/profile-options.ts` holds the choices, such as genders and goals.
+- To add a step, add its name to `SETUP_STEPS`, a rule to `firstUnfinishedStep()` and a screen that copies `place.tsx`.

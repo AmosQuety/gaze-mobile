@@ -1,17 +1,19 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Colors } from '@/constants/theme';
 import { QueryProvider } from '@/providers/query-provider';
 import { useAuthStore } from '@/store/auth-store';
 
 void SplashScreen.preventAutoHideAsync();
 
+// The screens have only light colours so far, so the app does not follow the phone's dark mode yet
+const lightTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: Colors.light.background } };
+
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const status = useAuthStore((state) => state.status);
   const restoreSession = useAuthStore((state) => state.restoreSession);
 
@@ -28,7 +30,7 @@ export default function RootLayout() {
 
   return (
     <QueryProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={lightTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="auth/callback" />
@@ -37,10 +39,10 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedIn'}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Gaze' }} />
+            <Stack.Screen name="profile-setup" />
           </Stack.Protected>
         </Stack>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        <StatusBar style="dark" />
       </ThemeProvider>
     </QueryProvider>
   );

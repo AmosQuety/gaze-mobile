@@ -1,19 +1,23 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 
+import { ProfileLoading } from '@/components/profile-loading';
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMyProfile } from '@/hooks/use-my-profile';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { data: profile } = useMyProfile();
+
+  if (!profile) return <ProfileLoading />;
+  if (!profile.profileComplete) return <Redirect href="/profile-setup" />;
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        tabBarInactiveTintColor: '#9f9f9f',
+        tabBarActiveTintColor: Colors.light.tint,
+        tabBarInactiveTintColor: Colors.light.mutedText,
         tabBarStyle: {
           backgroundColor: '#ffffff',
           borderTopColor: '#f0ece8',

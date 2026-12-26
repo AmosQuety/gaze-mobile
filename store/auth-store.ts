@@ -90,6 +90,13 @@ async function completeSignIn(getTokens: () => Promise<AuthTokens | null>): Prom
   }
 }
 
+let sessionNumber = 0;
+
+/** Changes at every sign-out, so slow work can tell whether the person who started it is still the one signed in. */
+export function getSessionNumber(): number {
+  return sessionNumber;
+}
+
 let refreshInProgress: Promise<string> | null = null;
 
 /** A token that is valid for at least another minute. Throws SessionEndedError when the user must sign in again. */
@@ -137,6 +144,7 @@ function isStillCurrent(tokens: AuthTokens): boolean {
 }
 
 async function endLocalSession(notice: string | null): Promise<void> {
+  sessionNumber += 1;
   useAuthStore.setState({ tokens: null, status: 'signedOut', notice });
   // The next person to sign in on this phone must not see this person's data
   queryClient.clear();

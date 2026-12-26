@@ -1,22 +1,26 @@
 # Progress
 
-Last updated: 2026-12-26 22:00
+Last updated: 2026-12-26 23:00
 
 ## Now
-AuthHub sign-in is built and tested on the web with a stand-in AuthHub. Waiting for the app to be registered in the real AuthHub.
+Profile setup is built: four steps that save as you go, then Home shows the profile.
 
 ## Next
-1. Register the client in AuthHub, set `EXPO_PUBLIC_AUTH_HUB_CLIENT_ID` in `.env` and try a real sign-in (see README).
-2. Try it on an Android build with `npx expo run:android`.
-3. Profile setup screens using `PATCH /api/v1/profiles/me`.
+1. Try the app on an Android build with `npx expo run:android`.
+2. Profile photos, up to 5 (needs signed Cloudinary uploads in the backend first).
+3. Discover: show other people's profiles.
 
 ## Done recently
-- 2026-12-26: real AuthHub sign-in with PKCE, secure token storage, refresh, sign-out and private screens; 11 tests.
-- 2026-12-26: moved from `dev/Gaze/mobile`; renamed Romatic to Gaze (d02a5ea).
+- 2026-12-26: profile setup, a real Home screen, light theme everywhere; 27 tests.
+- 2026-12-26: AuthHub sign-in with PKCE (13a6e7a). Works with the real AuthHub on the web.
 
 ## Open questions / blockers
-- Not tried yet: the real AuthHub, and any phone or emulator.
+- Choices for gender, who to meet and goals are first suggestions (`constants/profile-options.ts`). Confirm before real users.
+- The distance is saved but does nothing until the app knows a location.
+- Not tried yet on any phone or emulator.
 
 ## Context to remember
 - Android and iOS need a development build; Expo Go cannot open `gaze://` links.
 - On the web, tokens stay in memory on purpose, so a reload signs the user out.
+- The screens have only light colours, so dark mode is off on purpose.
+- The live AuthHub accepts `http://localhost:8081` through `ALLOWED_ORIGINS` on Render.
