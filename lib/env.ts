@@ -11,6 +11,7 @@ export const appConfig: AppConfig = {
   environment,
   apiBaseUrl: (extra.apiBaseUrl as string | undefined) ?? 'http://localhost:8080',
   authHubUrl: (extra.authHubUrl as string | undefined) ?? 'https://authhub-npym.onrender.com/api/v1',
+  authHubClientId: (extra.authHubClientId as string | undefined) ?? '',
   cloudinaryCloudName: (extra.cloudinaryCloudName as string | undefined) ?? 'gaze',
 };
 

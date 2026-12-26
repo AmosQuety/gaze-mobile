@@ -5,6 +5,7 @@ export interface AppConfig {
   environment: EnvironmentMode;
   apiBaseUrl: string;
   authHubUrl: string;
+  authHubClientId: string;
   cloudinaryCloudName: string;
 }
 

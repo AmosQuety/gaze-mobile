@@ -1,14 +1,18 @@
 import { Link } from 'expo-router';
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ShellCard } from '@/components/ui/shell-card';
 import { useHealthStatus } from '@/hooks/use-health-status';
+import { useMyProfile } from '@/hooks/use-my-profile';
 import { appConfig } from '@/lib/env';
 import { useAppStore } from '@/store/app-store';
+import { useAuthStore } from '@/store/auth-store';
 
 export default function HomeScreen() {
-  const { onboardingComplete, hasCompletedProfile } = useAppStore();
+  const { onboardingComplete } = useAppStore();
+  const signOut = useAuthStore((state) => state.signOut);
+  const profile = useMyProfile();
   const { data, isLoading, error } = useHealthStatus();
 
   return (
@@ -29,7 +33,8 @@ export default function HomeScreen() {
           <Text style={{ fontSize: 13, color: '#7a7a7a' }}>Environment: {appConfig.environment}</Text>
           <Text style={{ fontSize: 13, color: '#7a7a7a' }}>Backend: {isLoading ? 'Checking…' : error ? 'Unavailable' : data?.data.status ?? 'Unknown'}</Text>
           <Text style={{ fontSize: 13, color: '#7a7a7a' }}>Onboarding complete: {onboardingComplete ? 'yes' : 'no'}</Text>
-          <Text style={{ fontSize: 13, color: '#7a7a7a' }}>Profile complete: {hasCompletedProfile ? 'yes' : 'no'}</Text>
+          <Text style={{ fontSize: 13, color: '#7a7a7a' }}>Profile complete:{' '}
+            {profile.isPending ? 'Checking…' : profile.error ? profile.error.message : profile.data.profileComplete ? 'yes' : 'no'}</Text>
         </View>
       </ShellCard>
 
@@ -54,6 +59,14 @@ export default function HomeScreen() {
           Open the onboarding preview
         </Text>
       </Link>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => void signOut()}
+        style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Text style={{ color: '#5d5d5d', fontWeight: '600' }}>Sign out</Text>
+      </Pressable>
     </ScrollView>
   );
 }

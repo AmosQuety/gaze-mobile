@@ -1,50 +1,62 @@
-# Welcome to your Expo app 👋
+# Gaze mobile app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Gaze app for Android, iOS and the web. Expo SDK 54, React Native and TypeScript. The API is in
+`../../quarkus/gaze-backend`.
 
-## Get started
+## Set up sign-in (once)
 
-1. Install dependencies
+Sign-in goes through AuthHub, so the app must be registered there.
 
-   ```bash
-   npm install
-   ```
+1. In the AuthHub developer portal, create a client:
+   - **Type:** public (not confidential). An installed app cannot keep a secret.
+   - **Redirect URIs:** `gaze://auth/callback` for phones, and `http://localhost:8081/auth/callback` for the web.
+2. Copy `.env.example` to `.env` and put the client ID that AuthHub generated in `EXPO_PUBLIC_AUTH_HUB_CLIENT_ID`.
 
-2. Start the app
+## Run it
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Start the backend first (see its README), then:
 
 ```bash
-npm run reset-project
+npm install
+npm run web                 # in the browser
+npx expo run:android        # on an Android emulator or phone
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Use `npx expo run:android`, not Expo Go: `gaze://` links open only an installed build of this app.
 
-## Learn more
+On a phone or emulator, `localhost` is the phone itself. Run `adb reverse tcp:8080 tcp:8080`, or set
+`EXPO_PUBLIC_API_BASE_URL` to your computer's address.
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm test
+npm run typecheck
+npm run lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## How sign-in works
 
-## Join the community
+| File | Job |
+|---|---|
+| `lib/auth.ts` | Talks to AuthHub: sign in, refresh, end the session |
+| `lib/auth-prompt.ts` | Opens AuthHub in a browser sheet on phones |
+| `lib/auth-prompt.web.ts` | On the web, moves the whole page to AuthHub and reads the answer on return |
+| `lib/token-storage.ts` | Keeps tokens in the phone's Keychain or Keystore |
+| `lib/token-storage.web.ts` | On the web, tokens stay in memory only, so a page reload signs you out |
+| `store/auth-store.ts` | Who is signed in, and one shared refresh at a time |
+| `lib/api.ts` | `callApi()` adds the token to every Gaze request |
+| `app/_layout.tsx` | Shows private screens only to signed-in users |
 
-Join our community of developers creating universal apps.
+1. The app opens AuthHub in the browser with a PKCE challenge, which is a hash of a secret made for this one sign-in.
+2. AuthHub sends back a short-lived code. The app exchanges the code and the original secret for tokens, so a stolen
+   code is useless on its own.
+3. The access token lasts 15 minutes. `getAccessToken()` renews it shortly before it expires.
+4. AuthHub replaces the refresh token at each renewal and ends the session if an old one is used. That is why all
+   requests share one refresh: always get tokens through `getAccessToken()`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The web version does not use a popup, because AuthHub's `Cross-Origin-Opener-Policy` header cuts popups off from the page
+that opened them.
+
+Known limit: iOS keeps Keychain data after an app is deleted, so reinstalling within 7 days without having signed out
+restores the session.
+
+To call the API from a screen, copy `hooks/use-my-profile.ts`.
