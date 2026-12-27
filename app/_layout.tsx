@@ -40,6 +40,7 @@ export default function RootLayout() {
           <Stack.Protected guard={status === 'signedIn'}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="profile-setup" />
+            <Stack.Screen name="photos" />
           </Stack.Protected>
         </Stack>
         <StatusBar style="dark" />

@@ -1,16 +1,18 @@
 # Progress
 
-Last updated: 2026-12-26 23:00
+Last updated: 2026-12-27
 
 ## Now
-Profile setup is built: four steps that save as you go, then Home shows the profile.
+Photos screen built on branch `feat/profile-photos`: add up to 5, make one the main photo, remove. Home shows the main
+photo. Needs the backend's `feat/profile-photos` branch.
 
 ## Next
 1. Try the app on an Android build with `npx expo run:android`.
-2. Profile photos, up to 5 (needs signed Cloudinary uploads in the backend first).
+2. Try photo uploads on a phone build (the picker and upload differ from the web).
 3. Discover: show other people's profiles.
 
 ## Done recently
+- 2026-12-27: photos screen and main photo on Home.
 - 2026-12-26: profile setup, a real Home screen, light theme everywhere; 27 tests.
 - 2026-12-26: AuthHub sign-in with PKCE (13a6e7a). Works with the real AuthHub on the web.
 
