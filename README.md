@@ -69,3 +69,10 @@ People without a finished profile are sent from Home to `app/profile-setup`: abo
 - `lib/profile.ts` holds the rules (step order, age 18, date checks). The API checks them again.
 - `constants/profile-options.ts` holds the choices, such as genders and goals.
 - To add a step, add its name to `SETUP_STEPS`, a rule to `firstUnfinishedStep()` and a screen that copies `place.tsx`.
+
+## How photos work
+
+`app/photos.tsx`, opened from Home, adds up to 5 photos. `lib/photos.ts` asks the API to sign one upload, sends the
+file straight to Cloudinary, then gives the API Cloudinary's proof of the upload. `lib/photo-file.ts` and
+`lib/photo-file.web.ts` turn the picked photo into what each platform's upload needs. The first photo is the main one, and
+Home shows it.

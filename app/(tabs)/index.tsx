@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProfileIntroduction } from '@/components/profile-introduction';
 import { GENDERS, INTERESTED_IN, labelFor, RELATIONSHIP_GOALS } from '@/constants/profile-options';
 import { Colors } from '@/constants/theme';
+import { useMyPhotos } from '@/hooks/use-my-photos';
 import { useMyProfile } from '@/hooks/use-my-profile';
 import type { MyProfile } from '@/lib/profile';
 import { useAuthStore } from '@/store/auth-store';
@@ -14,10 +16,20 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const signOut = useAuthStore((state) => state.signOut);
   const { data: profile } = useMyProfile();
+  const { data: photos } = useMyPhotos();
   if (!profile) return null;
+  const mainPhoto = photos?.find((photo) => photo.primary);
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 32 }]}>
+      {mainPhoto ? (
+        <Image
+          source={{ uri: mainPhoto.url }}
+          style={styles.mainPhoto}
+          contentFit="cover"
+          accessibilityLabel="Your main photo"
+        />
+      ) : null}
       <ProfileIntroduction {...profile} />
       <View>
         {describe(profile).map(([label, value]) => (
@@ -31,6 +43,11 @@ export default function HomeScreen() {
         <Link href="/profile-setup/about" asChild>
           <Pressable accessibilityRole="link" style={styles.action}>
             <Text style={styles.editText}>Edit profile</Text>
+          </Pressable>
+        </Link>
+        <Link href="/photos" asChild>
+          <Pressable accessibilityRole="link" style={styles.action}>
+            <Text style={styles.editText}>Photos</Text>
           </Pressable>
         </Link>
         <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.action}>
@@ -54,6 +71,7 @@ function describe(profile: MyProfile): [label: string, value: string][] {
 }
 
 const styles = StyleSheet.create({
+  mainPhoto: { width: '100%', aspectRatio: 4 / 5, borderRadius: 16, backgroundColor: Colors.light.line },
   content: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: 32, gap: 32 },
   detail: {
     minHeight: 48,
