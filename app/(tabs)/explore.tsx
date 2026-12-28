@@ -5,7 +5,16 @@ import { ShellCard } from '@/components/ui/shell-card';
 
 export default function ExploreScreen() {
   return (
-    <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40, gap: 16, backgroundColor: '#f8f5f2' }}>
+    <ScrollView
+      contentContainerStyle={{
+        width: '100%',
+        maxWidth: 480,
+        alignSelf: 'center',
+        padding: 24,
+        paddingBottom: 40,
+        gap: 16,
+      }}
+    >
       <View style={{ gap: 6 }}>
         <Text style={{ fontSize: 24, fontWeight: '700', color: '#111111' }}>Discovery</Text>
         <Text style={{ fontSize: 14, color: '#7a7a7a' }}>

@@ -11,7 +11,8 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: 'center', backgroundColor: '#f8f5f2' }}>
-      <ShellCard>
+      {/* On a wide browser window the card keeps a phone-like width in the middle of the page */}
+      <ShellCard style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
         <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: '#111111' }}>
           Welcome to Gaze
         </Text>

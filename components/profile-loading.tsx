@@ -31,7 +31,16 @@ export function ProfileLoading() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 24 },
+  screen: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
+    padding: 24,
+  },
   signOut: { minHeight: 48, justifyContent: 'center' },
   signOutText: { fontSize: 16, color: Colors.light.mutedText },
 });
