@@ -9,8 +9,19 @@ export default function LoginScreen() {
   const notice = useAuthStore((state) => state.notice);
   const isSigningIn = useAuthStore((state) => state.isSigningIn);
 
+  // Same column as the other screens: full width on a phone, a centred 480 px column on a wide screen
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: 'center', backgroundColor: '#f8f5f2' }}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: '#f8f5f2' }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        width: '100%',
+        maxWidth: 480,
+        alignSelf: 'center',
+        padding: 24,
+        justifyContent: 'center',
+      }}
+    >
       <ShellCard>
         <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700', color: '#111111' }}>
           Welcome to Gaze
