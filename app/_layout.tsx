@@ -41,6 +41,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="profile-setup" />
             <Stack.Screen name="photos" />
+            <Stack.Screen name="review-photos" />
           </Stack.Protected>
         </Stack>
         <StatusBar style="dark" />

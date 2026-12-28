@@ -111,6 +111,9 @@ function PhotoRow({ photo, disabled, onMakeMain, onRemove }: PhotoRowProps) {
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>{photo.primary ? 'Main photo' : `Photo ${photo.position + 1}`}</Text>
         {photo.moderationStatus === 'PENDING' ? <Text style={styles.note}>Waiting for review</Text> : null}
+        {photo.moderationStatus === 'REJECTED' ? (
+          <Text style={styles.rejectedNote}>Not approved. Remove it and add another photo.</Text>
+        ) : null}
         <View style={styles.rowActions}>
           {!photo.primary ? (
             <Pressable accessibilityRole="button" disabled={disabled} onPress={onMakeMain} style={styles.smallButton}>
@@ -139,6 +142,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 4 },
   rowTitle: { fontSize: 16, fontWeight: '600', color: Colors.light.text },
   note: { fontSize: 14, color: Colors.light.mutedText },
+  rejectedNote: { fontSize: 14, color: Colors.light.error },
   rowActions: { flexDirection: 'row', gap: 16 },
   smallButton: { minHeight: 48, justifyContent: 'center' },
   linkText: { fontSize: 16, fontWeight: '600', color: Colors.light.tint },
