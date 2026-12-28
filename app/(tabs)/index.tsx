@@ -9,6 +9,7 @@ import { GENDERS, INTERESTED_IN, labelFor, RELATIONSHIP_GOALS } from '@/constant
 import { Colors } from '@/constants/theme';
 import { useMyPhotos } from '@/hooks/use-my-photos';
 import { useMyProfile } from '@/hooks/use-my-profile';
+import { useCanReviewPhotos } from '@/hooks/use-photo-review';
 import type { MyProfile } from '@/lib/profile';
 import { useAuthStore } from '@/store/auth-store';
 
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const signOut = useAuthStore((state) => state.signOut);
   const { data: profile } = useMyProfile();
   const { data: photos } = useMyPhotos();
+  const { data: canReview } = useCanReviewPhotos();
   if (!profile) return null;
   const mainPhoto = photos?.find((photo) => photo.primary);
 
@@ -54,6 +56,13 @@ export default function HomeScreen() {
           <Text style={styles.signOutText}>Sign out</Text>
         </Pressable>
       </View>
+      {canReview ? (
+        <Link href="/review-photos" asChild>
+          <Pressable accessibilityRole="link" style={styles.action}>
+            <Text style={styles.editText}>Review photos</Text>
+          </Pressable>
+        </Link>
+      ) : null}
     </ScrollView>
   );
 }
