@@ -43,7 +43,9 @@ export async function uploadPhoto(picked: PickedPhoto): Promise<Photo[]> {
   const permission = await callApi<UploadSignature>(`${PHOTOS_PATH}/upload-signature`, { method: 'POST' });
   const form = buildUploadForm(permission, await toUploadFile(picked));
   const response = await fetch(permission.uploadUrl, { method: 'POST', body: form });
-  const answer = readCloudinaryAnswer(response.ok ? await response.json().catch(() => null) : null);
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw cloudinaryRefusal(response.status, body);
+  const answer = readCloudinaryAnswer(body);
   return callApi<Photo[]>(PHOTOS_PATH, {
     method: 'POST',
     body: { publicId: answer.public_id, version: answer.version, signature: answer.signature },
@@ -75,6 +77,18 @@ export function buildUploadForm(permission: UploadSignature, file: Blob | object
   return form;
 }
 
+/**
+ * Turns Cloudinary's refusal into an error that keeps its reason. A 401 or 403 means the server's Cloudinary settings
+ * are wrong (cloud name, API key or secret), so it is not the person's photo; anything else is about the file itself.
+ */
+export function cloudinaryRefusal(status: number, body: unknown): ApiError {
+  const reason = (body as { error?: { message?: unknown } } | null)?.error?.message;
+  const message = typeof reason === 'string' && reason.trim() ? reason.trim() : `Cloudinary answered HTTP ${status}`;
+  console.warn(`Photo upload refused by Cloudinary (HTTP ${status}): ${message}`);
+  const code = status === 401 || status === 403 ? 'PHOTO_UPLOAD_NOT_ALLOWED' : 'PHOTO_UPLOAD_REJECTED';
+  return new ApiError(status, code, message);
+}
+
 export function readCloudinaryAnswer(answer: unknown): CloudinaryAnswer {
   const candidate = answer as Partial<CloudinaryAnswer> | null;
   if (
@@ -96,8 +110,14 @@ export function describePhotoError(error: Error): string {
       return `You can have up to ${MAX_PHOTOS} photos. Remove one to add another.`;
     case 'PHOTOS_UNAVAILABLE':
       return 'Photo uploads are not available right now. Please try again later.';
+    case 'PHOTO_UPLOAD_NOT_ALLOWED':
+      return 'Photo uploads are not set up correctly on our side, so this is not your photo. Please try again later.';
+    case 'PHOTO_UPLOAD_REJECTED':
+      return error.message
+        ? `This photo could not be uploaded: ${error.message}`
+        : 'This photo could not be uploaded. Try a JPEG or PNG photo.';
     case 'PHOTO_UPLOAD_FAILED':
-      return 'This photo could not be uploaded. Try a JPEG or PNG photo.';
+      return 'The photo service sent an answer we could not read. Please try again.';
     default:
       return 'We could not save this photo. Check your connection and try again.';
   }
